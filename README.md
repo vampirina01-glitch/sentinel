@@ -43,6 +43,9 @@ dotnet test  -c Release
 # Collecte au premier plan (Ctrl+C pour arrêter)
 dotnet run --project src/Sentinel.Cli -- collect --interval 5
 
+# Collecte bornée (utile pour un test)
+dotnet run --project src/Sentinel.Cli -- collect --interval 1 --duration 30
+
 # Rapport Markdown des dernières 24 h
 dotnet run --project src/Sentinel.Cli -- report --since 24h
 
@@ -55,6 +58,10 @@ dotnet run --project src/Sentinel.Cli -- reserve create --size 2
 
 Les données sont écrites dans `%ProgramData%\Sentinel` :
 `samples.jsonl` (rotation 5 × 10 Mo) et `incidents/`.
+
+> La réserve d'urgence écrit des données aléatoires uniques : sur certains
+> volumes/SSD, des blocs nuls ou répétés ne consomment pas réellement d'espace
+> (compression), ce qui rendrait la réserve inutile.
 
 ## Installation en service Windows
 

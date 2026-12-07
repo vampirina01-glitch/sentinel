@@ -138,7 +138,7 @@ internal static class Program
             case "create":
                 bool created = reserve.Ensure();
                 Console.WriteLine(created
-                    ? $"Réserve créée : {options.EmergencyReserveBytes / 1024d / 1024d / 1024d:F1} Go ({reserve.Path})"
+                    ? $"Réserve créée : {options.EmergencyReserveBytes / 1024d / 1024d / 1024d:F2} Go ({reserve.Path})"
                     : "Échec de création de la réserve.");
                 return created ? 0 : 1;
 
