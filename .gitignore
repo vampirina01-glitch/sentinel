@@ -1,0 +1,24 @@
+## .NET
+bin/
+obj/
+artifacts/
+publish/
+*.user
+*.suo
+.vs/
+.idea/
+*.nupkg
+
+## Tests / coverage
+TestResults/
+coverage*.xml
+coverage*.json
+
+## Local runtime data
+*.jsonl
+sentinel-data/
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store

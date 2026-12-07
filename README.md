@@ -1,0 +1,87 @@
+# Sentinel — garde-fou et diagnostic de saturation SSD (Windows)
+
+> **Phase 0 — collecteur de preuves en lecture seule.**
+> Objectif : comprendre *pourquoi* un SSD Windows se remplit ou « décroche »
+> (disque à 100 %, volume qui disparaît, BSOD), avant de réparer et de prévenir.
+
+Sentinel est un agent natif Windows (C# / .NET 10) qui échantillonne en continu
+l'état du disque et conserve un historique borné, résistant aux coupures. Il
+n'écrit rien d'autre que son propre journal, et **ne supprime jamais** de fichier
+en Phase 0.
+
+## Le problème visé
+
+Sur certaines machines (SSD DRAM-less bon marché, contrôleur en mode RAID Intel
+RST, Windows non supporté), une écriture massive (mise à jour, installation,
+indexation) peut faire caler le contrôleur : le disque devient très lent, puis
+**disparaît**. Windows gèle, écrit un BSOD, et au redémarrage `chkdsk` +
+Windows Update remplissent le volume jusqu'à **0 octet libre**. La réparation
+devient alors impossible et la réinstallation est la seule issue.
+
+Sentinel Phase 0 capture les preuves de cette chaîne.
+
+## Ce que fait la Phase 0
+
+| Module | Rôle |
+|---|---|
+| `DriveSpaceSampler` | espace libre/total, projection « 0 octet dans X h » |
+| `DiskPerformanceSampler` | débit et latence via `IOCTL_DISK_PERFORMANCE` |
+| `ProcessIoSampler` | top processus écrivains (`GetProcessIoCounters`) |
+| `DiskEventWatcher` | événements `disk`/`storahci`/`Kernel-Power`/BUGCHECK |
+| `DiskPresenceWatcher` | disparition/réapparition PnP du disque (WMI) |
+| `JsonlRingStore` | journal borné, `WriteThrough` + `Flush(true)` |
+| `SentinelEngine` | orchestration, seuils, incidents |
+| `SmartReader` | tentative de lecture SMART native (ATA pass-through) |
+
+## Démarrage rapide
+
+```powershell
+# Prérequis : SDK .NET 10
+dotnet build -c Release
+dotnet test  -c Release
+
+# Collecte au premier plan (Ctrl+C pour arrêter)
+dotnet run --project src/Sentinel.Cli -- collect --interval 5
+
+# Rapport Markdown des dernières 24 h
+dotnet run --project src/Sentinel.Cli -- report --since 24h
+
+# Tenter une lecture SMART (admin recommandé)
+dotnet run --project src/Sentinel.Cli -- smart
+
+# Réserve d'urgence de 2 Go (optionnel)
+dotnet run --project src/Sentinel.Cli -- reserve create --size 2
+```
+
+Les données sont écrites dans `%ProgramData%\Sentinel` :
+`samples.jsonl` (rotation 5 × 10 Mo) et `incidents/`.
+
+## Installation en service Windows
+
+```powershell
+# En administrateur
+dotnet publish src/Sentinel.Collector -c Release -r win-x64 --self-contained false -o C:\ProgramData\Sentinel\app
+sc.exe create SentinelCollector binPath= "C:\ProgramData\Sentinel\app\Sentinel.Collector.exe" start= auto
+sc.exe start SentinelCollector
+```
+
+## Limites honnêtes
+
+- Un logiciel **ne répare pas** un SSD qui décroche physiquement. Sentinel le
+  prouve, alerte et protège les données.
+- Sans droits administrateur, la latence et le SMART peuvent être indisponibles
+  (dégradation propre, signalée dans le rapport).
+- Le mode RAID Intel RST masque souvent le SMART. La lecture directe est tentée
+  mais peut échouer ; c'est documenté dans le rapport.
+
+## Feuille de route
+
+- [x] **Phase 0** — collecteur de preuves (lecture seule)
+- [ ] **Phase 1** — watchdog prédictif + UI WPF + réserve automatique
+- [ ] **Phase 2** — nettoyeur sûr (dry-run + rollback) + bouclier anti-remplissage
+- [ ] **Phase 3** — mode secours WinPE
+- [ ] **Phase 4** — assistant de bascule RST → AHCI
+
+## Licence
+
+MIT — voir [LICENSE](LICENSE).
