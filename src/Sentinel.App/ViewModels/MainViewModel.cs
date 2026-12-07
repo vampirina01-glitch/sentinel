@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
 using Sentinel.Core;
@@ -108,6 +109,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         _engine.SampleCollected += OnSample;
         _engine.IncidentRecorded += OnIncident;
 
+        LoadExistingSamples();
         LoadExistingIncidents();
 
         IsRunning = true;
@@ -163,6 +165,54 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         }
     }
 
+    private void LoadExistingSamples()
+    {
+        try
+        {
+            string path = SentinelPaths.SamplesFile(_options.DataDirectory);
+            if (!File.Exists(path))
+                return;
+
+            var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+            var lines = new List<string>();
+
+            // FileShare.ReadWrite : on peut lire même si le service écrit en parallèle.
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var reader = new StreamReader(stream))
+            {
+                while (reader.ReadLine() is { } line)
+                {
+                    if (line.Length == 0)
+                        continue;
+
+                    lines.Add(line);
+                    if (lines.Count > 2000)
+                        lines.RemoveAt(0);
+                }
+            }
+
+            foreach (string line in lines)
+            {
+                try
+                {
+                    if (JsonSerializer.Deserialize<DiskSample>(line, options) is { } sample)
+                        _history.Add(sample);
+                }
+                catch
+                {
+                    // Ligne tronquée lors d'une coupure : ignorée.
+                }
+            }
+
+            if (_history.Count > 0)
+                RenderSample(_history[^1]);
+        }
+        catch
+        {
+            // Historique illisible : on repart de zéro sans bloquer l'interface.
+        }
+    }
+
     private void OnSample(DiskSample sample)
     {
         var dispatcher = Application.Current?.Dispatcher;
@@ -181,6 +231,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (_history.Count > 4000)
             _history.RemoveAt(0);
 
+        RenderSample(sample);
+    }
+
+    private void RenderSample(DiskSample sample)
+    {
         FreeSpace = $"{Gb(sample.FreeBytes)} Go";
         TotalSpace = $"{Gb(sample.TotalBytes)} Go";
         FreePercent = sample.TotalBytes > 0 ? 100.0 * sample.FreeBytes / sample.TotalBytes : 0;
