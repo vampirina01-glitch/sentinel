@@ -193,6 +193,15 @@ internal static class Program
         return 0;
     }
 
+    private static IEnumerable<string> ReadLinesShared(string path)
+    {
+        // FileShare.ReadWrite : on peut lire pendant qu'un collecteur écrit.
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(stream);
+        while (reader.ReadLine() is { } line)
+            yield return line;
+    }
+
     private static List<DiskSample> LoadSamples(string dataDirectory)
     {
         var samples = new List<DiskSample>();
@@ -203,7 +212,7 @@ internal static class Program
 
         foreach (string file in Directory.EnumerateFiles(dataDirectory, "samples*.jsonl").OrderBy(f => f))
         {
-            foreach (string line in File.ReadLines(file))
+            foreach (string line in ReadLinesShared(file))
             {
                 if (string.IsNullOrWhiteSpace(line))
                     continue;

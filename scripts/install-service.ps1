@@ -23,6 +23,10 @@ if (-not (Test-Path $exe)) {
     throw "Échec de la publication : $exe introuvable."
 }
 
+# Libère le verrou de collecte : le service doit être le collecteur prioritaire.
+Get-Process Sentinel.App -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 1
+
 $existing = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
 if ($existing) {
     Write-Host "Arrêt et suppression de l'ancien service ..."

@@ -106,7 +106,8 @@ puis crée le service `SentinelCollector` (démarrage automatique).
 
 Le service et l'interface peuvent tourner ensemble : le service collecte,
 l'interface affiche (mode veille). Un seul processus écrit dans
-`samples.jsonl`, ce qui évite tout conflit.
+`samples.jsonl`, ce qui évite tout conflit. Le script ferme l'interface avant
+de démarrer le service ; rouvrez-la ensuite, elle passera en mode veille.
 
 ## Publication sur GitHub
 

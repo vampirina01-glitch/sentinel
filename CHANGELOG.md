@@ -9,6 +9,8 @@ versionnement [SemVer](https://semver.org/lang/fr/).
 ### Added
 - Interface graphique WPF temps réel (tableau de bord, incidents, journal).
 - Verrou inter-processus : service et interface peuvent cohabiter (mode veille).
+- Instance unique de l'interface (un double-clic réactive la fenêtre existante).
+- Lecture partagée du journal (le rapport fonctionne pendant la collecte).
 - Démarrage automatique de l'interface à l'ouverture de session.
 - Publication autonome (`self-contained`) : aucun runtime .NET requis.
 - Lanceurs `lancer-sentinel.cmd`, `sentinel.cmd`, `scripts\install-service.cmd`.
