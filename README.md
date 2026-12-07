@@ -80,6 +80,9 @@ Les données sont écrites dans `%ProgramData%\Sentinel` :
 > La réserve d'urgence écrit des données aléatoires uniques : sur certains
 > volumes/SSD, des blocs nuls ou répétés ne consomment pas réellement d'espace
 > (compression), ce qui rendrait la réserve inutile.
+>
+> Elle est créée manuellement (bouton « Créer la réserve » ou `reserve create`),
+> puis **libérée automatiquement** dès que le volume passe sous 5 Go libres.
 
 ## Installation en service Windows
 

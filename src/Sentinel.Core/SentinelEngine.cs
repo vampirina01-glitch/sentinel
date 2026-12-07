@@ -145,21 +145,22 @@ public sealed class SentinelEngine : IAsyncDisposable
                 TimeSpan.FromHours(1));
         }
 
-        if (_options.EnableEmergencyReserve)
+        // La réserve est créée manuellement (bouton/CLI), mais toujours libérée
+        // automatiquement au seuil d'urgence : c'est elle qui évite le « 0 octet ».
+        if (sample.FreeBytes <= _options.EmergencyFreeBytes && _reserve.Exists)
         {
-            if (sample.FreeBytes <= _options.EmergencyFreeBytes && _reserve.Exists)
-            {
-                _reserve.Release();
-                RaiseThrottled(
-                    IncidentKind.FreeSpaceEmergency,
-                    "Réserve d'urgence libérée pour laisser respirer Windows.",
-                    new Dictionary<string, string>(),
-                    TimeSpan.FromHours(1));
-            }
-            else if (sample.FreeBytes > _options.CriticalFreeBytes && !_reserve.Exists)
-            {
-                _reserve.Ensure();
-            }
+            _reserve.Release();
+            RaiseThrottled(
+                IncidentKind.FreeSpaceEmergency,
+                "Réserve d'urgence libérée pour laisser respirer Windows.",
+                new Dictionary<string, string>(),
+                TimeSpan.FromHours(1));
+        }
+        else if (_options.EnableEmergencyReserve
+                 && sample.FreeBytes > _options.CriticalFreeBytes
+                 && !_reserve.Exists)
+        {
+            _reserve.Ensure();
         }
     }
 
