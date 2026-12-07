@@ -91,6 +91,13 @@ internal static class Program
         engine.IncidentRecorded += incident =>
             Console.WriteLine($"{DateTime.Now:HH:mm:ss} INCIDENT {incident.Kind}: {incident.Summary}");
 
+        if (!engine.IsWriter)
+        {
+            Console.WriteLine("Un autre collecteur est déjà actif (service ou interface) : collecte ignorée.");
+            Console.WriteLine("Utilisez « report » pour consulter les données existantes.");
+            return 2;
+        }
+
         Console.WriteLine($"Sentinel — collecte démarrée (intervalle {options.SampleIntervalSeconds}s, lecteur {options.DriveLetter}:).");
         Console.WriteLine($"Données : {options.DataDirectory}");
         Console.WriteLine("Ctrl+C pour arrêter.");

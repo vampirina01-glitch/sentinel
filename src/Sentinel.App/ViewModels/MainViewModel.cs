@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
@@ -29,6 +30,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     private SentinelEngine? _engine;
     private CancellationTokenSource? _cts;
     private Task? _runTask;
+
+    // Mode affichage seule : un service (ou une autre instance) collecte déjà.
+    private bool _viewerMode;
+    private CancellationTokenSource? _viewerCts;
+    private Task? _viewerTask;
+    private long _viewOffset;
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public ObservableCollection<WriterRow> Writers { get; } = new();
     public ObservableCollection<string> Incidents { get; } = new();
@@ -85,32 +93,46 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     public string DataDirectory => _options.DataDirectory;
 
-    public Task StartAsync()
+    public async Task StartAsync()
     {
         try
         {
-            return StartCoreAsync();
+            await StartCoreAsync();
         }
         catch (Exception ex)
         {
             AddLog($"Échec du démarrage : {ex}");
             Status = "Erreur";
-            return Task.CompletedTask;
         }
     }
 
-    private Task StartCoreAsync()
+    private async Task StartCoreAsync()
     {
-        if (_engine is not null)
-            return Task.CompletedTask;
-
-        _cts = new CancellationTokenSource();
-        _engine = new SentinelEngine(_options, AddLog);
-        _engine.SampleCollected += OnSample;
-        _engine.IncidentRecorded += OnIncident;
+        if (_engine is not null || _viewerMode)
+            return;
 
         LoadExistingSamples();
         LoadExistingIncidents();
+
+        var engine = new SentinelEngine(_options, AddLog);
+        if (!engine.IsWriter)
+        {
+            // Un service (ou une autre instance) collecte déjà : on affiche.
+            await engine.DisposeAsync();
+            _viewerMode = true;
+            _viewerCts = new CancellationTokenSource();
+            _viewerTask = Task.Run(() => RunViewerAsync(_viewerCts.Token));
+            IsRunning = true;
+            Status = "Veille (collecteur actif)";
+            AddLog("Un autre collecteur est actif : mode affichage seule.");
+            AddLog($"Données : {_options.DataDirectory}");
+            return;
+        }
+
+        _cts = new CancellationTokenSource();
+        _engine = engine;
+        _engine.SampleCollected += OnSample;
+        _engine.IncidentRecorded += OnIncident;
 
         IsRunning = true;
         Status = "Surveillance active";
@@ -121,12 +143,33 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         _ = _runTask.ContinueWith(
             t => AddLog($"La boucle de collecte s'est arrêtée : {t.Exception?.GetBaseException().Message}"),
             TaskContinuationOptions.OnlyOnFaulted);
-
-        return Task.CompletedTask;
     }
 
     public async Task StopAsync()
     {
+        if (_viewerMode)
+        {
+            _viewerCts?.Cancel();
+            try
+            {
+                if (_viewerTask is not null)
+                    await _viewerTask;
+            }
+            catch
+            {
+                // Arrêt volontaire.
+            }
+
+            _viewerCts?.Dispose();
+            _viewerCts = null;
+            _viewerTask = null;
+            _viewerMode = false;
+            IsRunning = false;
+            Status = "Arrêté";
+            AddLog("Affichage arrêté.");
+            return;
+        }
+
         if (_engine is null)
             return;
 
@@ -210,6 +253,144 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         catch
         {
             // Historique illisible : on repart de zéro sans bloquer l'interface.
+        }
+    }
+
+    private async Task RunViewerAsync(CancellationToken token)
+    {
+        string path = SentinelPaths.SamplesFile(_options.DataDirectory);
+        try
+        {
+            _viewOffset = File.Exists(path) ? new FileInfo(path).Length : 0;
+        }
+        catch
+        {
+            _viewOffset = 0;
+        }
+
+        int tick = 0;
+        while (!token.IsCancellationRequested)
+        {
+            try
+            {
+                ReadNewSamples(path);
+                if (tick++ % 5 == 0)
+                    ReadNewIncidents();
+            }
+            catch
+            {
+                // Lecture best-effort : on réessaie au prochain tour.
+            }
+
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2), token);
+            }
+            catch (TaskCanceledException)
+            {
+                break;
+            }
+        }
+    }
+
+    private void ReadNewSamples(string path)
+    {
+        if (!File.Exists(path))
+            return;
+
+        long length;
+        try
+        {
+            length = new FileInfo(path).Length;
+        }
+        catch
+        {
+            return;
+        }
+
+        if (length < _viewOffset)
+            _viewOffset = 0; // rotation du journal
+
+        if (length <= _viewOffset)
+            return;
+
+        const int maxRead = 8 * 1024 * 1024;
+        if (length - _viewOffset > maxRead)
+            _viewOffset = length - maxRead;
+
+        byte[] buffer = new byte[(int)(length - _viewOffset)];
+        int total = 0;
+
+        using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+        {
+            stream.Seek(_viewOffset, SeekOrigin.Begin);
+            while (total < buffer.Length)
+            {
+                int read = stream.Read(buffer, total, buffer.Length - total);
+                if (read <= 0)
+                    break;
+                total += read;
+            }
+        }
+
+        if (total <= 0)
+            return;
+
+        int lastNewline = Array.LastIndexOf(buffer, (byte)'\n', total - 1);
+        if (lastNewline < 0)
+            return; // rien de complet pour l'instant
+
+        string text = Encoding.UTF8.GetString(buffer, 0, lastNewline);
+        _viewOffset += lastNewline + 1;
+
+        foreach (string raw in text.Split('\n'))
+        {
+            string line = raw.TrimEnd('\r');
+            if (line.Length == 0)
+                continue;
+
+            try
+            {
+                if (JsonSerializer.Deserialize<DiskSample>(line, JsonOptions) is { } sample)
+                    OnSample(sample);
+            }
+            catch
+            {
+                // Ligne partielle ou corrompue : ignorée.
+            }
+        }
+    }
+
+    private void ReadNewIncidents()
+    {
+        try
+        {
+            var store = new IncidentStore(SentinelPaths.IncidentsDirectory(_options.DataDirectory));
+            var dispatcher = Application.Current?.Dispatcher;
+
+            foreach (var incident in store.ReadAll().OrderBy(i => i.Timestamp))
+            {
+                void Apply()
+                {
+                    if (_incidentObjects.Any(i => i.Timestamp == incident.Timestamp && i.Kind == incident.Kind))
+                        return;
+
+                    _incidentObjects.Add(incident);
+                    Incidents.Insert(0, FormatIncident(incident));
+                    while (Incidents.Count > 100)
+                        Incidents.RemoveAt(Incidents.Count - 1);
+                    AddLog($"INCIDENT {incident.Kind} : {incident.Summary}");
+                }
+
+                if (dispatcher is null || dispatcher.CheckAccess())
+                    Apply();
+                else
+                    dispatcher.BeginInvoke(new Action(Apply));
+            }
+        }
+        catch
+        {
+            // Aucun incident lisible.
         }
     }
 

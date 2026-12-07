@@ -9,6 +9,8 @@ l'état du disque et conserve un historique borné, résistant aux coupures. Il
 n'écrit rien d'autre que son propre journal, et **ne supprime jamais** de fichier
 en Phase 0.
 
+![Interface Sentinel](docs/screenshot.png)
+
 ## Le problème visé
 
 Sur certaines machines (SSD DRAM-less bon marché, contrôleur en mode RAID Intel
@@ -46,6 +48,14 @@ journal d'activité. Elle ne nécessite **aucun runtime .NET** une fois publiée
 # Ou directement l'exécutable autonome
 .\dist\SentinelApp\Sentinel.App.exe
 ```
+
+L'interface peut cohabiter avec le service : un **verrou inter-processus**
+(`collector.lock`) garantit qu'un seul collecteur écrit. Si le service collecte
+déjà, l'interface passe automatiquement en **« Veille (collecteur actif) »** et
+affiche les échantillons du service en direct.
+
+Pour démarrer automatiquement à l'ouverture de session, créez un raccourci vers
+`Sentinel.App.exe` dans `shell:startup` (aucun droit administrateur requis).
 
 ## Démarrage rapide (CLI)
 
@@ -93,6 +103,10 @@ Les données sont écrites dans `%ProgramData%\Sentinel` :
 
 Le script publie le collecteur en mode autonome dans `C:\ProgramData\Sentinel\app`
 puis crée le service `SentinelCollector` (démarrage automatique).
+
+Le service et l'interface peuvent tourner ensemble : le service collecte,
+l'interface affiche (mode veille). Un seul processus écrit dans
+`samples.jsonl`, ce qui évite tout conflit.
 
 ## Limites honnêtes
 

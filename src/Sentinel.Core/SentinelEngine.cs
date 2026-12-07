@@ -15,6 +15,7 @@ public sealed class SentinelEngine : IAsyncDisposable
     private readonly Action<string>? _log;
     private readonly JsonlRingStore _store;
     private readonly IncidentStore _incidents;
+    private readonly CollectorLock _collectorLock;
     private readonly DiskSpaceSampler _space;
     private readonly DiskPerformanceSampler _performance;
     private readonly ProcessIoSampler _processes;
@@ -29,6 +30,9 @@ public sealed class SentinelEngine : IAsyncDisposable
     public event Action<Incident>? IncidentRecorded;
     public event Action<DiskSample>? SampleCollected;
 
+    /// <summary>Vrai si ce moteur détient le verrou de collecte (aucun autre collecteur actif).</summary>
+    public bool IsWriter => _collectorLock.Acquired;
+
     public SentinelEngine(SentinelOptions options, Action<string>? log = null)
     {
         _options = options;
@@ -38,6 +42,7 @@ public sealed class SentinelEngine : IAsyncDisposable
 
         _store = new JsonlRingStore(options.DataDirectory, "samples", options.RingFileMaxBytes, options.RingFileCount);
         _incidents = new IncidentStore(SentinelPaths.IncidentsDirectory(options.DataDirectory));
+        _collectorLock = new CollectorLock(options.DataDirectory);
         _space = new DiskSpaceSampler(options.DriveLetter);
         _performance = new DiskPerformanceSampler(options.DiskNumber);
         _processes = new ProcessIoSampler();
@@ -51,6 +56,12 @@ public sealed class SentinelEngine : IAsyncDisposable
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
+        if (!_collectorLock.Acquired)
+        {
+            _log?.Invoke("Un autre collecteur est déjà actif : collecte ignorée (mode affichage seule).");
+            return;
+        }
+
         _events.Start();
         _presence.Start();
 
@@ -238,6 +249,7 @@ public sealed class SentinelEngine : IAsyncDisposable
         _presence.Dispose();
         _performance.Dispose();
         _store.Dispose();
+        _collectorLock.Dispose();
         return ValueTask.CompletedTask;
     }
 }
