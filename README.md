@@ -108,6 +108,20 @@ Le service et l'interface peuvent tourner ensemble : le service collecte,
 l'interface affiche (mode veille). Un seul processus écrit dans
 `samples.jsonl`, ce qui évite tout conflit.
 
+## Publication sur GitHub
+
+GitHub CLI s'installe sans droits administrateur. Une fois authentifié :
+
+```powershell
+gh auth login
+.\scripts\publish-github.cmd
+
+# Dépôt privé :
+.\scripts\publish-github.cmd -Name sentinel -Visibility private
+```
+
+Le script crée le dépôt, ajoute le remote `origin` et pousse la branche `main`.
+
 ## Limites honnêtes
 
 - Un logiciel **ne répare pas** un SSD qui décroche physiquement. Sentinel le
