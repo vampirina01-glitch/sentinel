@@ -27,6 +27,7 @@ public sealed class SentinelEngine : IAsyncDisposable
     private readonly object _sync = new();
 
     public event Action<Incident>? IncidentRecorded;
+    public event Action<DiskSample>? SampleCollected;
 
     public SentinelEngine(SentinelOptions options, Action<string>? log = null)
     {
@@ -70,6 +71,7 @@ public sealed class SentinelEngine : IAsyncDisposable
                 }
 
                 _store.Append(sample);
+                SampleCollected?.Invoke(sample);
                 Analyze(sample);
             }
             catch (Exception ex)

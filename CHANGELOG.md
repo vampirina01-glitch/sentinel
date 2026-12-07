@@ -7,6 +7,9 @@ versionnement [SemVer](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Added
+- Interface graphique WPF temps réel (tableau de bord, incidents, journal).
+- Publication autonome (`self-contained`) : aucun runtime .NET requis.
+- Lanceurs `lancer-sentinel.cmd`, `sentinel.cmd`, `scripts\install-service.cmd`.
 - Phase 0 : collecteur de preuves en lecture seule.
 - Échantillonnage espace disque, débit et latence I/O.
 - Détection des décrochages disque (journal Windows + PnP).

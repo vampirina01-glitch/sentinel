@@ -15,7 +15,8 @@ $root = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $root "src\Sentinel.Collector\Sentinel.Collector.csproj"
 
 Write-Host "Publication du collecteur vers $InstallDir ..."
-dotnet publish $project -c Release -r win-x64 --self-contained false -o $InstallDir
+dotnet publish $project -c Release -r win-x64 --self-contained true `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o $InstallDir
 
 $exe = Join-Path $InstallDir "Sentinel.Collector.exe"
 if (-not (Test-Path $exe)) {

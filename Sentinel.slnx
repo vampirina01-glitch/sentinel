@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Sentinel.App/Sentinel.App.csproj" />
     <Project Path="src/Sentinel.Cli/Sentinel.Cli.csproj" />
     <Project Path="src/Sentinel.Collector/Sentinel.Collector.csproj" />
     <Project Path="src/Sentinel.Core/Sentinel.Core.csproj" />
