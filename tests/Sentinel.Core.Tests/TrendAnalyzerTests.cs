@@ -54,4 +54,24 @@ public class TrendAnalyzerTests
 
         Assert.Equal(0, result.SampleCount);
     }
+
+    [Fact]
+    public void TinyDecline_DoesNotOverflow()
+    {
+        var now = DateTimeOffset.UtcNow;
+        long baseline = 100L * 1024 * 1024 * 1024;
+
+        var samples = Enumerable.Range(0, 12)
+            .Select(i => new DiskSample(
+                now.AddHours(-11).AddHours(i),
+                baseline - i, // 1 octet par heure : pente infime
+                256L * 1024 * 1024 * 1024,
+                null, null, null, null,
+                new List<ProcessWrite>()))
+            .ToList();
+
+        var result = TrendAnalyzer.Analyze(samples, now, 20L * 1024 * 1024 * 1024, 10L * 1024 * 1024 * 1024);
+
+        Assert.Null(result.TimeToZero); // horizon > 1 an => considéré stable
+    }
 }

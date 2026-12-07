@@ -52,22 +52,34 @@ public static class TrendAnalyzer
         double slope = (n * sumXY - sumX * sumY) / denominator;
         long current = points[^1].FreeBytes;
 
-        TimeSpan? ToZero = slope < 0 && current > 0
-            ? TimeSpan.FromSeconds(current / -slope)
-            : null;
+        TimeSpan? ToZero = Eta(current, slope);
 
         TimeSpan? ToWarning = current <= warningBytes
             ? TimeSpan.Zero
-            : slope < 0
-                ? TimeSpan.FromSeconds((current - warningBytes) / -slope)
-                : null;
+            : Eta(current - warningBytes, slope);
 
         TimeSpan? ToCritical = current <= criticalBytes
             ? TimeSpan.Zero
-            : slope < 0
-                ? TimeSpan.FromSeconds((current - criticalBytes) / -slope)
-                : null;
+            : Eta(current - criticalBytes, slope);
 
         return new TrendResult(slope, ToZero, ToWarning, ToCritical, n);
+    }
+
+    private static readonly double MaxHorizonSeconds = TimeSpan.FromDays(365).TotalSeconds;
+
+    /// <summary>
+    /// Convertit une réserve d'octets et une pente en durée, sans débordement.
+    /// Un horizon supérieur à un an est considéré comme « non atteint » (stable).
+    /// </summary>
+    private static TimeSpan? Eta(double remainingBytes, double slope)
+    {
+        if (slope >= 0 || remainingBytes <= 0)
+            return null;
+
+        double seconds = remainingBytes / -slope;
+        if (!double.IsFinite(seconds) || seconds < 0 || seconds > MaxHorizonSeconds)
+            return null;
+
+        return TimeSpan.FromSeconds(seconds);
     }
 }
