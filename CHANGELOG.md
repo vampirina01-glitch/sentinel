@@ -14,6 +14,7 @@ versionnement [SemVer](https://semver.org/lang/fr/).
 - Les réserves existantes ne sont plus tronquées ; nettoyage des fichiers partiels créés lors d'un échec.
 
 ### Added
+- Refonte visuelle claire : palette ivoire/terracotta, navigation discrète, typographie éditoriale, carte d'espace libre simplifiée et journal repliable. Thème harmonisé dans les fenêtres SMART et processus.
 - Fenêtre Santé des disques : inventaire matériel multi-disques et affichage détaillé des attributs SMART ATA disponibles.
 - Fenêtre Gestion des processus : CPU, RAM, recherche, tri, réduction manuelle et restauration de priorité CPU.
 - Protection contre la réutilisation des PID et restauration des priorités à la fermeture normale ; cinq tests de contrôle des processus.

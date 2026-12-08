@@ -1,201 +1,234 @@
 <Window x:Class="Sentinel.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Sentinel — Surveillance disque"
-        Height="820" Width="1320" MinHeight="560" MinWidth="900"
+        Title="Sentinel — Votre disque, en toute clarté"
+        Height="900" Width="1360" MinHeight="560" MinWidth="900"
         Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
-        UseLayoutRounding="True" SnapsToDevicePixels="True">
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+    <Grid Background="{StaticResource Bg}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="216"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
-        <!-- Actions toujours accessibles, même sur un écran de faible hauteur. -->
-        <Border Background="#101B2C" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,1,0">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="20,28">
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,32">
-                        <Border Background="#163D43" CornerRadius="12" Width="42" Height="42">
-                            <TextBlock Text="S" Foreground="{StaticResource Accent}" FontSize="26"
-                                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Sentinel" FontSize="23" FontWeight="Bold"/>
-                            <TextBlock Text="SURVEILLANCE DISQUE" FontSize="9" Foreground="{StaticResource Muted}"/>
-                        </StackPanel>
-                    </StackPanel>
-                    <Border Background="#1B343E" CornerRadius="10" Padding="14" Margin="0,0,0,28">
-                        <TextBlock Text="Vue d'ensemble" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
-                    </Border>
-                    <TextBlock Text="SURVEILLANCE" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,10"/>
-                    <Button Content="Démarrer" Click="Start_Click" IsEnabled="{Binding IsNotRunning}"
-                            Style="{StaticResource PrimaryButton}" Margin="0,0,0,8"/>
-                    <Button Content="Arrêter" Click="Stop_Click" IsEnabled="{Binding IsRunning}" Margin="0,0,0,28"/>
-                    <TextBlock Text="OUTILS" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,10"/>
-                    <Button Content="Santé des disques" Click="DiskHealth_Click" Margin="0,0,0,8"/>
-                    <Button Content="Gérer les processus" Click="Processes_Click" Margin="0,0,0,8"/>
-                    <Button Content="Générer un rapport" Click="Report_Click" Margin="0,0,0,8"/>
-                    <Button Content="Créer la réserve" Click="Reserve_Click" Margin="0,0,0,8"
-                            ToolTip="Réserve de 2 Go ; conserve au moins 10 Go libres après création."/>
-                    <Button Content="Ouvrir les données" Click="Folder_Click" Margin="0,0,0,28"/>
-                    <Border Style="{StaticResource CardStyle}" Padding="14">
-                        <StackPanel>
-                            <TextBlock Text="Une marge de secours" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                            <TextBlock Text="La réserve de 2 Go est libérée automatiquement sous 5 Go libres."
-                                       TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}"/>
-                        </StackPanel>
-                    </Border>
+        <!-- Navigation calme, distincte des commandes de surveillance. -->
+        <Border Background="{StaticResource Sidebar}" BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,1,0">
+            <Grid Margin="16,26,16,18">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal" Margin="12,0,0,38">
+                    <TextBlock Text="✳" FontSize="32" Foreground="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="sentinel" FontFamily="Georgia" FontSize="27" VerticalAlignment="Center"/>
                 </StackPanel>
-            </ScrollViewer>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="VOTRE ESPACE" Foreground="{StaticResource Muted}" FontSize="10" Margin="12,0,0,14"/>
+                        <Border Background="#E3DFD5" CornerRadius="10" Padding="12,13" Margin="0,0,0,5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Vue d'ensemble" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                        <Button Click="DiskHealth_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7F1;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Santé des disques"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="Processes_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Processus"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="OUTILS" Foreground="{StaticResource Muted}" FontSize="10" Margin="12,32,0,14"/>
+                        <Button Click="Report_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Exporter un rapport"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="Folder_Click" Style="{StaticResource NavButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Mes données"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+                <Border Grid.Row="2" BorderBrush="#DCD8CE" BorderThickness="0,1,0,0" Padding="10,18,0,0" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Sur votre ordinateur." FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Text="Vos mesures restent locales." Style="{StaticResource Caption}" Margin="0,5,0,0" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
 
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="28">
-                <TextBlock Text="VOTRE DISQUE, SOUS SURVEILLANCE" Foreground="{StaticResource Accent}" FontSize="10" FontWeight="SemiBold"/>
-                <Grid Margin="0,8,0,24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Vue d'ensemble" FontSize="30" FontWeight="Bold"/>
-                        <TextBlock Text="Anticipez la saturation. Comprenez les ralentissements."
-                                   TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,6,14,0"/>
-                    </StackPanel>
-                    <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="14,10" VerticalAlignment="Top" Margin="12,0,0,0">
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid Margin="34,20,34,12">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="Espace de travail   /   Vue d'ensemble" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                <Border Grid.Column="1" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="16" Padding="12,6">
+                    <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{StaticResource Muted}"/>
+                </Border>
+            </Grid>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="34,22,34,28" MaxWidth="1120">
+                    <Grid Margin="0,0,0,28">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="ÉTAT DE LA COLLECTE" FontSize="9" Foreground="{StaticResource Muted}"/>
-                            <TextBlock Text="{Binding Status}" FontSize="12" Margin="0,4,0,0"/>
+                            <TextBlock Text="UN PEU D'AVANCE SUR LES IMPRÉVUS" Foreground="{StaticResource Accent}" FontSize="10" FontWeight="SemiBold"/>
+                            <TextBlock Text="Votre disque, en toute clarté." FontFamily="Georgia" FontSize="34" TextWrapping="Wrap" Margin="0,12,12,10"/>
+                            <TextBlock Text="L'essentiel pour comprendre, anticiper et garder de l'espace."
+                                       Style="{StaticResource Caption}" FontSize="13"/>
                         </StackPanel>
-                    </Border>
-                </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Button Content="Démarrer la veille" Click="Start_Click" Style="{StaticResource PrimaryButton}" Margin="0">
+                                <Button.Visibility><Binding Path="IsNotRunning" Converter="{StaticResource BoolVisibility}"/></Button.Visibility>
+                            </Button>
+                            <Button Content="Mettre en pause" Click="Stop_Click" Margin="0"
+                                    Visibility="{Binding IsRunning, Converter={StaticResource BoolVisibility}}"/>
+                        </StackPanel>
+                    </Grid>
 
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16" Padding="24">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*"/>
-                            <ColumnDefinition Width="2*"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="ESPACE DISPONIBLE" FontSize="11" Foreground="{StaticResource Muted}"/>
-                            <TextBlock Text="{Binding FreeSpace}" FontSize="42" FontWeight="Bold" Margin="0,4,0,0"/>
-                            <TextBlock Foreground="{StaticResource Muted}" Margin="0,0,0,16">
-                                <Run Text="sur "/><Run Text="{Binding TotalSpace, Mode=OneWay}"/><Run Text=" de capacité"/>
-                            </TextBlock>
-                            <ProgressBar Maximum="100" Value="{Binding FreePercent, Mode=OneWay}"
-                                         Foreground="{Binding HealthBrush}" AutomationProperties.Name="Pourcentage d'espace libre"/>
-                            <TextBlock Text="{Binding FreePercent, StringFormat={}{0:F1} % libres}" FontSize="11"
-                                       Foreground="{StaticResource Muted}" Margin="0,8,0,0"/>
-                        </StackPanel>
-                        <Border Grid.Column="1" Background="#0F192A" CornerRadius="12" Padding="18">
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="ÉTAT DE L'ESPACE DISQUE" FontSize="10" Foreground="{StaticResource Muted}"/>
-                                <TextBlock Text="{Binding Health}" Foreground="{Binding HealthBrush}" FontSize="22"
-                                           FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,12"/>
-                                <TextBlock Text="Saturation estimée" Foreground="{StaticResource Muted}" FontSize="12"/>
-                                <TextBlock Text="{Binding Eta}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <!-- Une seule carte principale, plutôt qu'une mosaïque de chiffres. -->
+                    <Border Style="{StaticResource CardStyle}" Padding="28" Margin="0,0,0,18">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,30,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding DriveLabel}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="  /  Espace disponible" Foreground="{StaticResource Muted}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding FreeSpace}" FontSize="46" FontWeight="Light" Margin="0,12,0,2"/>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,22">
+                                    <Run Text="libres sur "/><Run Text="{Binding TotalSpace, Mode=OneWay}"/>
+                                </TextBlock>
+                                <ProgressBar Maximum="100" Value="{Binding FreePercent, Mode=OneWay}"
+                                             Foreground="{Binding HealthBrush}" AutomationProperties.Name="Pourcentage d'espace libre"/>
+                                <TextBlock Text="{Binding FreePercent, StringFormat={}{0:F1} % de marge disponible}"
+                                           Style="{StaticResource Caption}" FontSize="11" Margin="0,9,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" BorderBrush="{StaticResource CardBorder}" BorderThickness="1,0,0,0" Padding="28,4,0,4">
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{Binding HealthBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Health}" Foreground="{Binding HealthBrush}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Avant saturation estimée" Style="{StaticResource Caption}" Margin="0,24,0,5"/>
+                                    <TextBlock Text="{Binding Eta}" FontFamily="Georgia" FontSize="22" TextWrapping="Wrap"/>
+                                    <TextBlock Text="Une estimation, pas une échéance." Style="{StaticResource Caption}" FontSize="11" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <UniformGrid Columns="3" Margin="0,0,0,28">
+                        <Border Background="{StaticResource Soft}" CornerRadius="12" Padding="18" Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="Évolution de l'espace" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding Trend}" FontSize="23" Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource Soft}" CornerRadius="12" Padding="18" Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="Temps de réponse" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding Latency}" FontSize="23" Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource Soft}" CornerRadius="12" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="Écriture sur le disque" Style="{StaticResource Caption}"/>
+                                <TextBlock Text="{Binding WriteRate}" FontSize="23" Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <TextBlock Text="Un regard plus précis" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0" Padding="20">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Bottom" Content="Explorer les processus  →" Click="Processes_Click"
+                                        Style="{StaticResource NavButton}" Margin="0,12,0,0" Padding="0,8"/>
+                                <StackPanel>
+                                    <TextBlock Text="Ce qui écrit en ce moment" FontWeight="SemiBold" FontSize="15"/>
+                                    <TextBlock Text="Les applications les plus actives en écriture." Style="{StaticResource Caption}" Margin="0,5,0,14"/>
+                                    <Border Background="{StaticResource Soft}" CornerRadius="10" Padding="16" MinHeight="105">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers><DataTrigger Binding="{Binding Writers.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Rien à afficher pour le moment." FontSize="12"/>
+                                            <TextBlock Text="Les processus apparaîtront au fil des mesures." Style="{StaticResource Caption}" FontSize="11" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding Writers}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,6">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="0,0,10,0" FontSize="12"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Rate}" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="Les points d'attention" FontWeight="SemiBold" FontSize="15"/>
+                                <TextBlock Text="Alertes d'espace et événements du système." Style="{StaticResource Caption}" Margin="0,5,0,14"/>
+                                <Border Background="#F1F5EF" CornerRadius="10" Padding="16" MinHeight="105">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers><DataTrigger Binding="{Binding Incidents.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Aucun incident enregistré." Foreground="#3E624B" FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Les éventuelles alertes seront regroupées ici." Style="{StaticResource Caption}" FontSize="11" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <ListBox ItemsSource="{Binding Incidents}" Background="Transparent" BorderThickness="0" MaxHeight="190"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Margin="0,4"/></DataTemplate></ListBox.ItemTemplate>
+                                </ListBox>
                             </StackPanel>
                         </Border>
                     </Grid>
-                </Border>
 
-                <UniformGrid Columns="3" Margin="0,0,0,20">
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
-                        <StackPanel>
-                            <TextBlock Text="TENDANCE" FontSize="10" Foreground="{StaticResource Muted}"/>
-                            <TextBlock Text="{Binding Trend}" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,6"/>
-                            <TextBlock Text="Évolution de l'espace libre" FontSize="11" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
-                        </StackPanel>
+                    <Border Background="#EEE9E1" CornerRadius="14" Padding="20,16" Margin="0,0,0,20">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,18,0" VerticalAlignment="Center">
+                                <TextBlock Text="Un peu d'espace, au cas où." FontFamily="Georgia" FontSize="19"/>
+                                <TextBlock Text="Une réserve de 2 Go, libérée automatiquement sous 5 Go libres."
+                                           Style="{StaticResource Caption}" FontSize="11" Margin="0,5,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Créer la réserve  ↗" Click="Reserve_Click" Margin="0" VerticalAlignment="Center"
+                                    ToolTip="Conserve au moins 10 Go libres après création de la réserve."/>
+                        </Grid>
                     </Border>
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
-                        <StackPanel>
-                            <TextBlock Text="LATENCE DISQUE" FontSize="10" Foreground="{StaticResource Muted}"/>
-                            <TextBlock Text="{Binding Latency}" FontSize="23" FontWeight="SemiBold" Margin="0,10,0,6"/>
-                            <TextBlock FontSize="11" Foreground="{StaticResource Muted}">
-                                <Run Text="File d'attente : "/><Run Text="{Binding Queue, Mode=OneWay}"/>
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="DÉBIT D'ÉCRITURE" FontSize="10" Foreground="{StaticResource Muted}"/>
-                            <TextBlock Text="{Binding WriteRate}" FontSize="23" FontWeight="SemiBold" Margin="0,10,0,6"/>
-                            <TextBlock FontSize="11" Foreground="{StaticResource Muted}">
-                                <Run Text="{Binding SampleCount, Mode=OneWay}"/><Run Text=" échantillons"/>
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
 
-                <Grid Margin="0,0,0,20">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,12,0">
-                        <StackPanel>
-                            <TextBlock Text="Qui écrit sur le disque ?" Style="{StaticResource SectionTitle}"/>
-                            <TextBlock Text="Les processus les plus actifs en écriture" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,16" TextWrapping="Wrap"/>
-                            <TextBlock Text="En attente de mesures…" Foreground="{StaticResource Muted}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Writers.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
+                    <Expander Header="Détails techniques et journal" IsExpanded="False">
+                        <StackPanel Margin="0,16,0,0">
+                            <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,12">
+                                <Run Text="Échantillons : "/><Run Text="{Binding SampleCount, Mode=OneWay}"/>
+                                <Run Text="    ·    File d'attente : "/><Run Text="{Binding Queue, Mode=OneWay}"/>
                             </TextBlock>
-                            <ItemsControl ItemsSource="{Binding Writers}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border BorderBrush="{StaticResource CardBorder}" BorderThickness="0,0,0,1" Padding="0,10">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="0,0,10,0"/>
-                                                <TextBlock Grid.Column="1" Text="{Binding Rate}" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource CardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="Incidents détectés" Style="{StaticResource SectionTitle}"/>
-                            <TextBlock Text="Alertes d'espace et événements système" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,16" TextWrapping="Wrap"/>
-                            <TextBlock Text="Aucun incident enregistré." Foreground="{StaticResource Muted}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Incidents.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <ListBox ItemsSource="{Binding Incidents}" Background="Transparent" BorderThickness="0" MaxHeight="230"
-                                     Foreground="{StaticResource Text}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" Margin="0,5"/></DataTemplate></ListBox.ItemTemplate>
+                            <ListBox ItemsSource="{Binding LogLines}" Background="{StaticResource Soft}" BorderThickness="0" Height="140"
+                                     FontFamily="Consolas" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource Muted}"/></DataTemplate></ListBox.ItemTemplate>
                             </ListBox>
                         </StackPanel>
-                    </Border>
-                </Grid>
-
-                <Border Style="{StaticResource CardStyle}">
-                    <StackPanel>
-                        <TextBlock Text="Journal d'activité" Style="{StaticResource SectionTitle}"/>
-                        <ListBox ItemsSource="{Binding LogLines}" Background="Transparent" BorderThickness="0" Height="110"
-                                 Foreground="{StaticResource Muted}" FontFamily="Consolas" FontSize="11" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                            <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/></DataTemplate></ListBox.ItemTemplate>
-                        </ListBox>
-                    </StackPanel>
-                </Border>
-                <TextBlock Text="Diagnostic local • Les estimations dépendent des mesures disponibles."
-                           Foreground="{StaticResource Muted}" FontSize="11" Margin="0,16,0,0" TextWrapping="Wrap"/>
-            </StackPanel>
-        </ScrollViewer>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </Window>

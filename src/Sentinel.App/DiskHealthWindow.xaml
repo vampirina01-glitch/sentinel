@@ -9,7 +9,7 @@
             <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel>
-            <TextBlock Text="Santé des disques" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Text="Mieux connaître votre disque." FontSize="30" FontFamily="Georgia"/>
             <TextBlock Text="Identité matérielle et diagnostic SMART ATA" Foreground="{StaticResource Muted}" Margin="0,8,0,16"/>
         </StackPanel>
         <DockPanel Grid.Row="1" Margin="0,0,0,16">
@@ -26,7 +26,7 @@
         </Border>
         <DataGrid x:Name="Attributes" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                   Background="{StaticResource Card}" Foreground="{StaticResource Text}" RowBackground="{StaticResource Card}"
-                  AlternatingRowBackground="#1B2B43" GridLinesVisibility="None" HeadersVisibility="Column" RowHeight="32" BorderThickness="0">
+                  AlternatingRowBackground="{StaticResource Bg}" GridLinesVisibility="None" HeadersVisibility="Column" RowHeight="36" BorderThickness="0">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60"/>
                 <DataGridTextColumn Header="Attribut" Binding="{Binding Name}" Width="*"/>

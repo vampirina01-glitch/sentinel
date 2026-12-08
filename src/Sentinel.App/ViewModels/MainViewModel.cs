@@ -19,9 +19,9 @@ public sealed record WriterRow(string Name, string Rate);
 
 public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 {
-    private static readonly Brush Green = BrushFrom("#3FB950");
-    private static readonly Brush Orange = BrushFrom("#D29922");
-    private static readonly Brush Red = BrushFrom("#E5534B");
+    private static readonly Brush Green = BrushFrom("#3E7055");
+    private static readonly Brush Orange = BrushFrom("#996315");
+    private static readonly Brush Red = BrushFrom("#B24035");
 
     private readonly SentinelOptions _options = new() { SampleIntervalSeconds = 2 };
     private readonly List<DiskSample> _history = new();
@@ -92,6 +92,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string SampleCount { get => _sampleCount; private set => Set(ref _sampleCount, value); }
 
     public string DataDirectory => _options.DataDirectory;
+    public string DriveLabel => $"Volume {_options.DriveLetter}:";
 
     public async Task StartAsync()
     {
@@ -440,17 +441,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
 
         if (sample.FreeBytes <= _options.CriticalFreeBytes)
         {
-            Health = "CRITIQUE";
+            Health = "Espace critique";
             HealthBrush = Red;
         }
         else if (sample.FreeBytes <= _options.WarningFreeBytes)
         {
-            Health = "VIGILANCE";
+            Health = "Espace à surveiller";
             HealthBrush = Orange;
         }
         else
         {
-            Health = "SAIN";
+            Health = "De l'espace pour respirer";
             HealthBrush = Green;
         }
 

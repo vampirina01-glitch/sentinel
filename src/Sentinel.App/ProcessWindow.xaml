@@ -9,17 +9,17 @@
             <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <StackPanel>
-            <TextBlock Text="Gestion des processus" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Text="Un regard sur vos applications." FontSize="30" FontFamily="Georgia"/>
             <TextBlock Text="CPU, mémoire et priorité • Actualisation toutes les 3 secondes"
                        Foreground="{StaticResource Muted}" Margin="0,8,0,12"/>
         </StackPanel>
-        <TextBox x:Name="Search" Grid.Row="1" Margin="0,0,0,12" Padding="10" FontSize="14"
+        <TextBox x:Name="Search" Grid.Row="1" Margin="0,0,0,16" Padding="12" FontSize="14"
                  ToolTip="Filtrer par nom ou PID" AutomationProperties.Name="Filtrer les processus par nom ou PID"
                  TextChanged="Search_Changed"/>
         <DataGrid x:Name="Processes" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" CanUserAddRows="False" EnableRowVirtualization="True"
                   Background="{StaticResource Card}" Foreground="{StaticResource Text}"
-                  RowBackground="{StaticResource Card}" AlternatingRowBackground="#1B2B43"
+                  RowBackground="{StaticResource Card}" AlternatingRowBackground="{StaticResource Bg}"
                   GridLinesVisibility="None" HeadersVisibility="Column" BorderThickness="0" RowHeight="34">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Processus" Binding="{Binding Name}" Width="*"/>
@@ -30,7 +30,7 @@
             </DataGrid.Columns>
         </DataGrid>
         <WrapPanel Grid.Row="3" Margin="0,16,0,10">
-            <Button Content="Réduire la priorité" Click="Reduce_Click"/>
+            <Button Content="Réduire la priorité" Click="Reduce_Click" Style="{StaticResource PrimaryButton}"/>
             <Button Content="Restaurer la priorité" Click="Restore_Click"/>
             <Button Content="Tout restaurer" Click="RestoreAll_Click"/>
         </WrapPanel>
