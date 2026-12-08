@@ -13,6 +13,7 @@ versionnement [SemVer](https://semver.org/lang/fr/).
 - Les réserves existantes ne sont plus tronquées ; nettoyage des fichiers partiels créés lors d'un échec.
 
 ### Added
+- Tableau de bord modernisé : navigation latérale, espace disponible mis en avant, cartes de métriques, états vides et défilement sur les petits écrans.
 - Tests de la réserve : création, libération, manque d'espace, fichier verrouillé et préservation des fichiers existants.
 - Interface graphique WPF temps réel (tableau de bord, incidents, journal).
 - Verrou inter-processus : service et interface peuvent cohabiter (mode veille).
