@@ -4,7 +4,8 @@
         Title="Sentinel — Votre disque, en toute clarté"
         Height="900" Width="1360" MinHeight="560" MinWidth="900"
         Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
-        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display">
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
+        PreviewKeyDown="Navigation_KeyDown">
     <Grid Background="{StaticResource Bg}">
         <Grid.ColumnDefinitions><ColumnDefinition Width="216"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 
@@ -19,19 +20,20 @@
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel>
                         <TextBlock Text="VOTRE ESPACE" Foreground="{StaticResource Muted}" FontSize="10" Margin="12,0,0,14"/>
-                        <Border Background="#E3DFD5" CornerRadius="10" Padding="12,13" Margin="0,0,0,5">
+                        <Button x:Name="HomeNav" Click="Dashboard_Click" Style="{StaticResource NavButton}"
+                                ToolTip="Vue d'ensemble (Alt + Début)" AutomationProperties.Name="Vue d'ensemble">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Vue d'ensemble" FontWeight="SemiBold"/>
+                                <TextBlock Text="Vue d'ensemble"/>
                             </StackPanel>
-                        </Border>
-                        <Button Click="DiskHealth_Click" Style="{StaticResource NavButton}">
+                        </Button>
+                        <Button x:Name="HealthNav" Click="DiskHealth_Click" Style="{StaticResource NavButton}" AutomationProperties.Name="Santé des disques">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE7F1;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Santé des disques"/>
                             </StackPanel>
                         </Button>
-                        <Button Click="Processes_Click" Style="{StaticResource NavButton}">
+                        <Button x:Name="ProcessesNav" Click="Processes_Click" Style="{StaticResource NavButton}" AutomationProperties.Name="Processus">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Processus"/>
@@ -62,15 +64,32 @@
         </Border>
 
         <Grid Grid.Column="1">
-            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-            <Grid Margin="34,20,34,12">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Grid Margin="24,16,24,12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock Text="Espace de travail   /   Vue d'ensemble" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="BackButton" Content="← Retour" Click="Back_Click" ToolTip="Page précédente (Alt + Gauche)" Padding="12,8"/>
+                    <Button x:Name="ForwardButton" Content="→" Click="Forward_Click" ToolTip="Page suivante (Alt + Droite)"
+                            AutomationProperties.Name="Page suivante" Padding="12,8"/>
+                    <TextBlock x:Name="SectionLabel" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                </StackPanel>
                 <Border Grid.Column="1" BorderBrush="{StaticResource CardBorder}" BorderThickness="1" CornerRadius="16" Padding="12,6">
                     <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{StaticResource Muted}"/>
                 </Border>
             </Grid>
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Grid.Row="1" Background="{StaticResource Soft}" CornerRadius="10" Padding="12" Margin="24,0,24,8">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Style.Triggers><DataTrigger Binding="{Binding ActionFeedback}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="×" Click="DismissFeedback_Click" ToolTip="Masquer le message"
+                            AutomationProperties.Name="Masquer le message" Padding="8,2" MinHeight="28" Margin="8,0,0,0"/>
+                    <TextBlock Text="{Binding ActionFeedback}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="Dashboard" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="34,22,34,28" MaxWidth="1120">
                     <Grid Margin="0,0,0,28">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -211,6 +230,7 @@
                                            Style="{StaticResource Caption}" FontSize="11" Margin="0,5,0,0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Content="Créer la réserve  ↗" Click="Reserve_Click" Margin="0" VerticalAlignment="Center"
+                                    IsEnabled="{Binding CanCreateReserve}"
                                     ToolTip="Conserve au moins 10 Go libres après création de la réserve."/>
                         </Grid>
                     </Border>
@@ -228,6 +248,12 @@
                         </StackPanel>
                     </Expander>
                 </StackPanel>
+            </ScrollViewer>
+            <ScrollViewer x:Name="SectionViewport" Grid.Row="2" Visibility="Collapsed"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ContentControl x:Name="SectionContent" MinHeight="520"
+                                Height="{Binding ActualHeight, ElementName=SectionViewport}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
             </ScrollViewer>
         </Grid>
     </Grid>

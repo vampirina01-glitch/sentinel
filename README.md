@@ -61,6 +61,17 @@ Pour démarrer automatiquement à l'ouverture de session, créez un raccourci ve
 
 Deux outils sont accessibles dans la barre latérale de l'interface :
 
+Toutes les pages s'ouvrent dans la même fenêtre. **Retour** et **Suivant** parcourent
+l'historique ; **Vue d'ensemble** ramène au tableau de bord. Raccourcis :
+`Alt + Gauche`, `Alt + Droite` et `Alt + Début`. La page active est mise en évidence.
+Le disque sélectionné, la recherche des processus et la position du tableau de
+bord sont conservés lorsqu'on change de page. Les listes de processus suspendent
+leur actualisation lorsqu'elles sont masquées, sans interrompre le collecteur.
+
+Les résultats de création de réserve, d'export de rapport et d'ouverture des données
+s'affichent dans un bandeau visible et refermable. La création de réserve s'effectue
+en arrière-plan pour laisser la navigation disponible.
+
 ### Santé des disques (inspiré de CrystalDiskInfo)
 
 - Sélection d'un disque physique ; modèle, capacité, numéro de série, firmware et interface déclarée par Windows.
@@ -80,7 +91,7 @@ Ce module ne réalise pas de benchmark CrystalDiskMark.
 - Liste actualisée toutes les 3 secondes, filtrable par nom/PID et triable par colonne.
 - CPU normalisé sur la capacité totale de la machine, mémoire résidente et priorité CPU.
 - Réduction manuelle de priorité à `BelowNormal`, restauration individuelle ou globale.
-- Restauration à la fermeture normale de la fenêtre ; un échec est signalé.
+- Les priorités modifiées sont conservées entre les pages et restaurées à la fermeture normale de Sentinel ; un échec est signalé.
 - Identification par PID et date de création pour éviter d'agir sur un processus différent après réutilisation du PID.
 
 Les processus non accessibles sont omis. La première mesure CPU est indisponible

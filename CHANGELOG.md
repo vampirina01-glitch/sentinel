@@ -7,6 +7,10 @@ versionnement [SemVer](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Fixed
+- Navigation unifiée dans une seule fenêtre, avec historique Retour/Suivant, accueil cliquable, page active et raccourcis clavier.
+- Conservation des pages, recherche et tri des processus ; arrêt de leur actualisation hors de la page, sans restaurer prématurément les priorités.
+- Création de réserve asynchrone et messages d'action visibles hors du journal ; suppression des doubles lancements de création.
+- Contraste du texte des boutons principaux corrigé ; recherche effaçable, indication des résultats et nouvelle détection des disques.
 - Commande SMART ATA : correction des registres de signature, droits d'ouverture requis et vérification du statut d'erreur du disque.
 - Protection d'urgence avant l'écriture des échantillons : un journal plein ne bloque plus la libération de la réserve.
 - Un échec de suppression de la réserve est signalé, sans annoncer à tort une libération réussie.

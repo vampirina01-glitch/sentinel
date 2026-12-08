@@ -5,7 +5,7 @@ using Sentinel.Core.Processes;
 
 namespace Sentinel.App;
 
-public partial class ProcessWindow : Window
+public partial class ProcessView : UserControl
 {
     private readonly ProcessMonitor _monitor = new();
     private readonly ProcessPriorityController _controller = new();
@@ -14,19 +14,25 @@ public partial class ProcessWindow : Window
     private bool _refreshing;
     private bool _closed;
 
-    public ProcessWindow()
+    public ProcessView()
     {
         InitializeComponent();
         _timer.Tick += async (_, _) => await RefreshAsync();
         Loaded += async (_, _) => { _timer.Start(); await RefreshAsync(); };
-        Closed += (_, _) =>
-        {
-            _closed = true;
-            _timer.Stop();
-            var errors = _controller.RestoreAll();
-            if (errors.Count > 0)
-                MessageBox.Show(string.Join(Environment.NewLine, errors), "Priorités non restaurées");
-        };
+        Unloaded += (_, _) => _timer.Stop();
+    }
+
+    public IReadOnlyList<string> Close()
+    {
+        _closed = true;
+        _timer.Stop();
+        return _controller.RestoreAll();
+    }
+
+    private void ClearSearch_Click(object sender, RoutedEventArgs e)
+    {
+        Search.Clear();
+        Search.Focus();
     }
 
     private async Task RefreshAsync()
@@ -48,10 +54,15 @@ public partial class ProcessWindow : Window
     {
         if (Processes is null) return;
         var selected = Processes.SelectedItem as ProcessSnapshot;
+        var sorting = Processes.Items.SortDescriptions.ToList();
         string filter = Search.Text.Trim();
         var rows = _rows.Where(p => p.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
             || p.Pid.ToString().Contains(filter)).ToList();
         Processes.ItemsSource = rows;
+        ListSummary.Text = rows.Count == 0 ? "Aucun processus ne correspond à cette recherche."
+            : $"{rows.Count} processus affiché(s) sur {_rows.Count} accessibles.";
+        foreach (var sort in sorting)
+            Processes.Items.SortDescriptions.Add(sort);
         Processes.SelectedItem = rows.FirstOrDefault(p => p.Pid == selected?.Pid && p.StartTimeUtc == selected.StartTimeUtc);
     }
 

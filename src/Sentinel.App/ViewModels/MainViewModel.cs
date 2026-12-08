@@ -94,6 +94,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string DataDirectory => _options.DataDirectory;
     public string DriveLabel => $"Volume {_options.DriveLetter}:";
 
+    private string _actionFeedback = "";
+    public string ActionFeedback { get => _actionFeedback; private set => Set(ref _actionFeedback, value); }
+    private bool _creatingReserve;
+    public bool CanCreateReserve => !_creatingReserve;
+    public void ClearActionFeedback() => ActionFeedback = "";
+
     public async Task StartAsync()
     {
         try
@@ -498,27 +504,40 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
             File.WriteAllText(path, markdown);
 
             AddLog($"Rapport généré : {path}");
+            ActionFeedback = $"Rapport enregistré : {path}";
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
         catch (Exception ex)
         {
             AddLog($"Échec du rapport : {ex.Message}");
+            ActionFeedback = $"Impossible de générer ou ouvrir le rapport : {ex.Message}";
         }
     }
 
-    public void CreateReserve()
+    public async Task CreateReserveAsync()
     {
+        if (_creatingReserve) return;
+        _creatingReserve = true;
+        OnPropertyChanged(nameof(CanCreateReserve));
+        ActionFeedback = "Création de la réserve en cours… Vous pouvez continuer à naviguer.";
         try
         {
             var reserve = new EmergencyReserve(_options.DataDirectory, _options.EmergencyReserveBytes);
-            bool ok = reserve.Ensure(_options.CriticalFreeBytes);
-            AddLog(ok
+            bool ok = await Task.Run(() => reserve.Ensure(_options.CriticalFreeBytes));
+            ActionFeedback = ok
                 ? $"Réserve d'urgence créée ({_options.EmergencyReserveBytes / 1073741824.0:F1} Go)."
-                : "Échec de création de la réserve.");
+                : "Réserve non créée : espace insuffisant, réserve de taille différente ou fichier inaccessible. Consultez le journal.";
+            AddLog(ActionFeedback);
         }
         catch (Exception ex)
         {
             AddLog($"Échec de la réserve : {ex.Message}");
+            ActionFeedback = $"Échec de création de la réserve : {ex.Message}";
+        }
+        finally
+        {
+            _creatingReserve = false;
+            OnPropertyChanged(nameof(CanCreateReserve));
         }
     }
 
@@ -528,10 +547,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         {
             Directory.CreateDirectory(_options.DataDirectory);
             Process.Start(new ProcessStartInfo("explorer.exe", _options.DataDirectory) { UseShellExecute = true });
+            ActionFeedback = $"Dossier des données : {_options.DataDirectory}";
         }
         catch (Exception ex)
         {
             AddLog($"Impossible d'ouvrir le dossier : {ex.Message}");
+            ActionFeedback = $"Impossible d'ouvrir les données : {ex.Message}";
         }
     }
 

@@ -4,22 +4,37 @@ using Sentinel.Core.Smart;
 
 namespace Sentinel.App;
 
-public partial class DiskHealthWindow : Window
+public partial class DiskHealthView : UserControl
 {
     private bool _busy;
     private bool _closed;
+    private bool _initialized;
 
-    public DiskHealthWindow()
+    public DiskHealthView()
     {
         InitializeComponent();
-        Loaded += async (_, _) => await LoadDisksAsync();
-        Closed += (_, _) => _closed = true;
+        Loaded += async (_, _) =>
+        {
+            if (_initialized) return;
+            _initialized = true;
+            await LoadDisksAsync();
+        };
     }
+
+    public void Close() => _closed = true;
+
+    private async void Rescan_Click(object sender, RoutedEventArgs e) => await LoadDisksAsync();
 
     private async Task LoadDisksAsync()
     {
+        if (_busy || _closed) return;
+        int? selected = (Disks.SelectedItem as DiskIdentity)?.Number;
         SetBusy(true);
         Summary.Text = "Inventaire des disques…";
+        Identity.Text = "";
+        Counters.Text = "";
+        Attributes.ItemsSource = null;
+        Disks.ItemsSource = null;
         try
         {
             var disks = await Task.Run(DiskInventory.Read);
@@ -29,7 +44,9 @@ public partial class DiskHealthWindow : Window
         }
         catch (Exception ex) { Summary.Text = $"Inventaire indisponible : {ex.Message}"; }
         finally { SetBusy(false); }
-        if (!_closed && Disks.Items.Count > 0) Disks.SelectedIndex = 0;
+        if (!_closed && Disks.Items.Count > 0)
+            Disks.SelectedItem = Disks.Items.Cast<DiskIdentity>().FirstOrDefault(d => d.Number == selected)
+                ?? Disks.Items[0];
     }
 
     private async void Disk_Changed(object sender, SelectionChangedEventArgs e)
@@ -82,5 +99,6 @@ public partial class DiskHealthWindow : Window
         _busy = busy;
         Disks.IsEnabled = !busy;
         RefreshButton.IsEnabled = !busy;
+        RescanButton.IsEnabled = !busy;
     }
 }
