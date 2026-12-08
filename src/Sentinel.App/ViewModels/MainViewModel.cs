@@ -510,7 +510,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable
         try
         {
             var reserve = new EmergencyReserve(_options.DataDirectory, _options.EmergencyReserveBytes);
-            bool ok = reserve.Ensure();
+            bool ok = reserve.Ensure(_options.CriticalFreeBytes);
             AddLog(ok
                 ? $"Réserve d'urgence créée ({_options.EmergencyReserveBytes / 1073741824.0:F1} Go)."
                 : "Échec de création de la réserve.");

@@ -143,7 +143,7 @@ internal static class Program
         switch (args[0].ToLowerInvariant())
         {
             case "create":
-                bool created = reserve.Ensure();
+                bool created = reserve.Ensure(options.CriticalFreeBytes);
                 Console.WriteLine(created
                     ? $"Réserve créée : {options.EmergencyReserveBytes / 1024d / 1024d / 1024d:F2} Go ({reserve.Path})"
                     : "Échec de création de la réserve.");

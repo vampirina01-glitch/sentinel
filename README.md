@@ -94,6 +94,17 @@ Les données sont écrites dans `%ProgramData%\Sentinel` :
 > Elle est créée manuellement (bouton « Créer la réserve » ou `reserve create`),
 > puis **libérée automatiquement** dès que le volume passe sous 5 Go libres.
 
+La création conserve au moins le seuil critique d'espace libre **après allocation**
+(10 Go par défaut). Cette marge est revérifiée pendant l'écriture ; en cas d'échec,
+Sentinel tente de supprimer le fichier partiel qu'il vient de créer. Une réserve
+existante n'est jamais écrasée. Si sa taille est différente, libérez-la explicitement
+avant de la recréer.
+
+La protection d'urgence est exécutée avant l'écriture du journal, même si celui-ci
+ne peut plus être enregistré. Une libération échouée est signalée et retentée au
+prochain échantillon. La réserve doit être située sur le volume à protéger pour
+que sa libération y rende de l'espace disponible.
+
 ## Installation en service Windows
 
 ```powershell

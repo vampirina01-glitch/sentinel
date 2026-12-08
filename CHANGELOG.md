@@ -6,7 +6,14 @@ versionnement [SemVer](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Fixed
+- Protection d'urgence avant l'écriture des échantillons : un journal plein ne bloque plus la libération de la réserve.
+- Un échec de suppression de la réserve est signalé, sans annoncer à tort une libération réussie.
+- Création de réserve avec marge d'espace libre (seuil critique pour l'interface, la CLI et le collecteur), vérifiée pendant l'écriture.
+- Les réserves existantes ne sont plus tronquées ; nettoyage des fichiers partiels créés lors d'un échec.
+
 ### Added
+- Tests de la réserve : création, libération, manque d'espace, fichier verrouillé et préservation des fichiers existants.
 - Interface graphique WPF temps réel (tableau de bord, incidents, journal).
 - Verrou inter-processus : service et interface peuvent cohabiter (mode veille).
 - Instance unique de l'interface (un double-clic réactive la fenêtre existante).

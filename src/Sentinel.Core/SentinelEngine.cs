@@ -81,9 +81,18 @@ public sealed class SentinelEngine : IAsyncDisposable
                         _recent.RemoveRange(0, _recent.Count - 4000);
                 }
 
-                _store.Append(sample);
-                SampleCollected?.Invoke(sample);
+                // La protection ne doit pas dépendre de la réussite d'une écriture
+                // du journal : celle-ci peut échouer précisément lorsque le disque est plein.
                 Analyze(sample);
+                try
+                {
+                    _store.Append(sample);
+                }
+                catch (Exception ex)
+                {
+                    _log?.Invoke($"Impossible d'écrire l'échantillon : {ex.Message}");
+                }
+                SampleCollected?.Invoke(sample);
             }
             catch (Exception ex)
             {
@@ -120,6 +129,23 @@ public sealed class SentinelEngine : IAsyncDisposable
 
     private void Analyze(DiskSample sample)
     {
+        // Priorité absolue à la libération, avant toute écriture d'incident.
+        if (sample.FreeBytes <= _options.EmergencyFreeBytes && _reserve.Exists)
+        {
+            if (_reserve.Release())
+            {
+                RaiseThrottled(
+                    IncidentKind.FreeSpaceEmergency,
+                    "Réserve d'urgence libérée pour laisser respirer Windows.",
+                    new Dictionary<string, string>(),
+                    TimeSpan.FromHours(1));
+            }
+            else
+            {
+                _log?.Invoke("ÉCHEC : impossible de libérer la réserve d'urgence. Nouvelle tentative au prochain échantillon.");
+            }
+        }
+
         if (sample.FreeBytes <= _options.CriticalFreeBytes)
         {
             RaiseThrottled(
@@ -156,22 +182,13 @@ public sealed class SentinelEngine : IAsyncDisposable
                 TimeSpan.FromHours(1));
         }
 
-        // La réserve est créée manuellement (bouton/CLI), mais toujours libérée
-        // automatiquement au seuil d'urgence : c'est elle qui évite le « 0 octet ».
-        if (sample.FreeBytes <= _options.EmergencyFreeBytes && _reserve.Exists)
-        {
-            _reserve.Release();
-            RaiseThrottled(
-                IncidentKind.FreeSpaceEmergency,
-                "Réserve d'urgence libérée pour laisser respirer Windows.",
-                new Dictionary<string, string>(),
-                TimeSpan.FromHours(1));
-        }
-        else if (_options.EnableEmergencyReserve
+        // La création conserve le seuil critique libre, réserve déduite.
+        if (_options.EnableEmergencyReserve
                  && sample.FreeBytes > _options.CriticalFreeBytes
                  && !_reserve.Exists)
         {
-            _reserve.Ensure();
+            if (!_reserve.Ensure(_options.CriticalFreeBytes))
+                _log?.Invoke("Réserve non créée : espace insuffisant ou fichier inaccessible.");
         }
     }
 
