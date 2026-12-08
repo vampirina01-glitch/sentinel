@@ -33,6 +33,8 @@
                             Style="{StaticResource PrimaryButton}" Margin="0,0,0,8"/>
                     <Button Content="Arrêter" Click="Stop_Click" IsEnabled="{Binding IsRunning}" Margin="0,0,0,28"/>
                     <TextBlock Text="OUTILS" Foreground="{StaticResource Muted}" FontSize="10" Margin="0,0,0,10"/>
+                    <Button Content="Santé des disques" Click="DiskHealth_Click" Margin="0,0,0,8"/>
+                    <Button Content="Gérer les processus" Click="Processes_Click" Margin="0,0,0,8"/>
                     <Button Content="Générer un rapport" Click="Report_Click" Margin="0,0,0,8"/>
                     <Button Content="Créer la réserve" Click="Reserve_Click" Margin="0,0,0,8"
                             ToolTip="Réserve de 2 Go ; conserve au moins 10 Go libres après création."/>

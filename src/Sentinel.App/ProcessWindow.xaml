@@ -1,0 +1,43 @@
+<Window x:Class="Sentinel.App.ProcessWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sentinel — Gestion des processus" Width="980" Height="680" MinWidth="720" MinHeight="480"
+        Background="{StaticResource Bg}" WindowStartupLocation="CenterOwner">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Gestion des processus" FontSize="26" FontWeight="Bold"/>
+            <TextBlock Text="CPU, mémoire et priorité • Actualisation toutes les 3 secondes"
+                       Foreground="{StaticResource Muted}" Margin="0,8,0,12"/>
+        </StackPanel>
+        <TextBox x:Name="Search" Grid.Row="1" Margin="0,0,0,12" Padding="10" FontSize="14"
+                 ToolTip="Filtrer par nom ou PID" AutomationProperties.Name="Filtrer les processus par nom ou PID"
+                 TextChanged="Search_Changed"/>
+        <DataGrid x:Name="Processes" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" CanUserAddRows="False" EnableRowVirtualization="True"
+                  Background="{StaticResource Card}" Foreground="{StaticResource Text}"
+                  RowBackground="{StaticResource Card}" AlternatingRowBackground="#1B2B43"
+                  GridLinesVisibility="None" HeadersVisibility="Column" BorderThickness="0" RowHeight="34">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Processus" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="PID" Binding="{Binding Pid}" Width="75"/>
+                <DataGridTextColumn Header="CPU (%)" Binding="{Binding CpuPercent, StringFormat=F1, TargetNullValue=—}" Width="95"/>
+                <DataGridTextColumn Header="RAM (Mo)" Binding="{Binding MemoryMb, StringFormat=F1}" Width="105"/>
+                <DataGridTextColumn Header="Priorité CPU" Binding="{Binding Priority}" Width="140"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <WrapPanel Grid.Row="3" Margin="0,16,0,10">
+            <Button Content="Réduire la priorité" Click="Reduce_Click"/>
+            <Button Content="Restaurer la priorité" Click="Restore_Click"/>
+            <Button Content="Tout restaurer" Click="RestoreAll_Click"/>
+        </WrapPanel>
+        <StackPanel Grid.Row="4">
+            <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="{StaticResource Accent}"/>
+            <TextBlock Text="La priorité CPU ne plafonne pas les écritures disque. Les changements sont restaurés à la fermeture de cette fenêtre. Les processus non accessibles sont omis."
+                       TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,8,0,0"/>
+        </StackPanel>
+    </Grid>
+</Window>

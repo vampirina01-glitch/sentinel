@@ -57,6 +57,40 @@ affiche les échantillons du service en direct.
 Pour démarrer automatiquement à l'ouverture de session, créez un raccourci vers
 `Sentinel.App.exe` dans `shell:startup` (aucun droit administrateur requis).
 
+## Santé des disques et gestion des processus
+
+Deux outils sont accessibles dans la barre latérale de l'interface :
+
+### Santé des disques (inspiré de CrystalDiskInfo)
+
+- Sélection d'un disque physique ; modèle, capacité, numéro de série, firmware et interface déclarée par Windows.
+- Lecture manuelle des attributs SMART ATA : valeurs normalisées, pire valeur et compteurs bruts.
+- Température ATA si exposée, heures de fonctionnement, secteurs réalloués/en attente/incorrigibles et erreurs CRC.
+- Les compteurs d'erreurs non nuls sont signalés. Une lecture indisponible reste un diagnostic indéterminé.
+
+La commande SMART est une lecture, même si Windows exige un handle ouvert avec
+les droits lecture/écriture pour ATA pass-through. Un lancement en administrateur
+peut être nécessaire. Le SMART NVMe natif n'est pas encore implémenté ; les ponts
+USB et contrôleurs RAID/RST peuvent aussi bloquer ATA. La signification de certains
+attributs dépend du fabricant : aucun score universel de santé n'est calculé.
+Ce module ne réalise pas de benchmark CrystalDiskMark.
+
+### Gestion des processus (inspiré de Process Lasso)
+
+- Liste actualisée toutes les 3 secondes, filtrable par nom/PID et triable par colonne.
+- CPU normalisé sur la capacité totale de la machine, mémoire résidente et priorité CPU.
+- Réduction manuelle de priorité à `BelowNormal`, restauration individuelle ou globale.
+- Restauration à la fermeture normale de la fenêtre ; un échec est signalé.
+- Identification par PID et date de création pour éviter d'agir sur un processus différent après réutilisation du PID.
+
+Les processus non accessibles sont omis. La première mesure CPU est indisponible
+jusqu'à la collecte suivante. Le module respecte une priorité déjà `Idle` et les
+changements de priorité effectués entre-temps par un autre outil. Les réglages ne
+sont pas persistants : ni règles automatiques de type ProBalance, ni affinité CPU,
+ni plafond de débit disque ne sont implémentés. Une priorité CPU réduite n'est pas
+une garantie de réduction des écritures disque. Après une fermeture forcée de
+Sentinel, une priorité modifiée peut subsister jusqu'à la fin du processus.
+
 ## Démarrage rapide (CLI)
 
 ```powershell

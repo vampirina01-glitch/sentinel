@@ -57,7 +57,7 @@ public sealed class SmartReader
             string device = $@"\\.\PhysicalDrive{diskNumber}";
             handle = NativeMethods.CreateFileW(
                 device,
-                NativeMethods.GENERIC_READ,
+                NativeMethods.GENERIC_READ | 0x40000000, // ATA pass-through exige READ | WRITE.
                 NativeMethods.FILE_SHARE_READ | NativeMethods.FILE_SHARE_WRITE,
                 IntPtr.Zero,
                 NativeMethods.OPEN_EXISTING,
@@ -68,13 +68,14 @@ public sealed class SmartReader
                 return Unavailable("Ouverture du disque impossible (administrateur requis).");
 
             dataBuffer = Marshal.AllocHGlobal(512);
+            Marshal.Copy(new byte[512], 0, dataBuffer, 512);
 
             byte[] taskFile = new byte[8];
             taskFile[0] = 0xD0; // Features : SMART READ DATA
             taskFile[1] = 0x01; // Nombre de secteurs
-            taskFile[2] = 0x4F; // LBA low
-            taskFile[3] = 0xC2; // LBA mid
-            taskFile[4] = 0x00; // LBA high
+            taskFile[2] = 0x00; // LBA low
+            taskFile[3] = 0x4F; // LBA mid : signature SMART
+            taskFile[4] = 0xC2; // LBA high : signature SMART
             taskFile[5] = 0x00; // Device
             taskFile[6] = 0xB0; // Commande SMART
 
@@ -106,6 +107,10 @@ public sealed class SmartReader
                     int error = Marshal.GetLastWin32Error();
                     return Unavailable($"ATA pass-through refusé (Win32 {error}). Le mode RAID/RST bloque fréquemment le SMART.");
                 }
+
+                var response = Marshal.PtrToStructure<AtaPassThroughDirect>(requestBuffer);
+                if ((response.CurrentTaskFile[6] & 0x21) != 0)
+                    return Unavailable("Le disque a refusé la commande SMART (erreur ATA).");
             }
             finally
             {

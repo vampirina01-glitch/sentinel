@@ -6,6 +6,8 @@ namespace Sentinel.App;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel = new();
+    private DiskHealthWindow? _diskHealth;
+    private ProcessWindow? _processes;
 
     public MainWindow()
     {
@@ -37,6 +39,22 @@ public partial class MainWindow : Window
     private void Reserve_Click(object sender, RoutedEventArgs e) => _viewModel.CreateReserve();
 
     private void Folder_Click(object sender, RoutedEventArgs e) => _viewModel.OpenDataFolder();
+
+    private void DiskHealth_Click(object sender, RoutedEventArgs e)
+    {
+        if (_diskHealth is not null) { _diskHealth.Activate(); return; }
+        _diskHealth = new DiskHealthWindow { Owner = this };
+        _diskHealth.Closed += (_, _) => _diskHealth = null;
+        _diskHealth.Show();
+    }
+
+    private void Processes_Click(object sender, RoutedEventArgs e)
+    {
+        if (_processes is not null) { _processes.Activate(); return; }
+        _processes = new ProcessWindow { Owner = this };
+        _processes.Closed += (_, _) => _processes = null;
+        _processes.Show();
+    }
 
     protected override void OnClosed(EventArgs e)
     {
